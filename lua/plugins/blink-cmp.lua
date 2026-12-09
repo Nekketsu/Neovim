@@ -29,18 +29,15 @@ return {
         keymap = {
             preset = 'super-tab',
             ["<Tab>"] = {
-                -- 1. Primero dejamos que blink intente hacer su lógica de super-tab nativa
-                function(cmp)
-                    return cmp.select_and_accept()
-                end,
-                -- 2. Si no hay menú de autocompletado abierto, salta o aplica la sugerencia de Sidekick
+                "snippet_forward",
                 function()
                     return require("sidekick").nes_jump_or_apply()
                 end,
-                "snippet_forward",
-                -- 4. Si nada de lo anterior se cumple, escribe un tabulador normal
+                "select_and_accept",
                 "fallback",
             },
+            ["<C-s>"] = { "show_signature", "hide_signature", "fallback" },
+            ["<C-k>"] = false,
         },
 
         -- (Default) Only show the documentation popup when manually triggered
@@ -52,6 +49,9 @@ return {
             enabled = true,
             window = {
                 show_documentation = true
+            },
+            trigger = {
+                show_on_accept = true
             }
         },
 

@@ -196,6 +196,7 @@ return {
     -- Fugitive for Git
     {
         'tpope/vim-fugitive',
+        cmd = { "G", "Git" },
         keys = {
             { '<Leader>gs', '<cmd>Git<CR>', desc = "Git status" },
             -- {'<Leader>gl', '<cmd>Gclog<CR>', desc = "git log"}
@@ -224,7 +225,7 @@ return {
             -- For a custom log pager
             -- "m00qek/baleia.nvim", -- optional
 
-            "folke/snacks.nvim",     -- optional
+            "folke/snacks.nvim", -- optional
         },
         cmd = "Neogit",
         keys = {
@@ -273,10 +274,85 @@ return {
 
     {
         "justinmk/guh.nvim",
+        cmd = { "Guh" },
         keys = {
             { "<leader>gh", "<Cmd>Guh<CR>", desc = "Guh" }
         }
     },
+    {
+        "justinmk/vim-gtfo",
+        init = function()
+            -- vim.cmd("let g:gtfo#terminals = { 'win': 'pwsh' }")
+            vim.g['gtfo#terminals'] = { win = 'pwsh' }
+        end,
+        keys = {
+            -- { "go",  desc = "Open in OS (gtfo)" },
+            { "gof", desc = "File manager (current file)" },
+            { "goF", desc = "File manager (cwd)" },
+            { "got", desc = "Terminal (current file)" },
+            { "goT", desc = "Terminal (cwd)" },
+        }
+    },
+    {
+        "folke/which-key.nvim",
+        optional = true,
+        opts = {
+            spec = {
+                { "go", group = "Go to (gtfo)" },
+            },
+        }
+    },
+    {
+        "justinmk/vim-ug",
+        event = "VeryLazy",
+        dependencies = { "tpope/vim-fugitive" },
+    },
+    {
+        "folke/which-key.nvim",
+        optional = true,
+        opts = function(_, opts)
+            opts.triggers = opts.triggers or { { "<auto>", mode = "nixsotc" } }
+            table.insert(opts.triggers, { "U", mode = { "n", "x" } })
+
+            opts.spec = opts.spec or {}
+            vim.list_extend(opts.spec, {
+                { "U",  group = "Git (vim-ug)",                                 mode = { "n", "x" } },
+                { "Ub", desc = "Git blame",                                     mode = { "n", "x" } },
+                { "Un", desc = "Git blame current line (gitsigns)" },
+                { "Uc", desc = "Commit using file's most recent commit message" },
+                { "Ud", desc = "Diff this buffer" },
+                { "Ue", desc = "Gedit (load index version)" },
+                { "Uf", desc = "Start :G commit --fixup=" },
+                { "Ug", desc = "Open GitHub object under cursor (:Guh .)",      mode = { "n", "x" } },
+                { "Ul", desc = "Show Git log for file / range",                 mode = { "n", "x" } },
+                { "U:", desc = "Start :G log command" },
+                { "Um", desc = "Show Git log for method/function" },
+                { "Ur", desc = "Read index version into buffer" },
+                { "Us", desc = "Show Git status" },
+                { "Uu", desc = "Gedit on <cWORD>" },
+                { "Uw", desc = "Gwrite! (stage current file)" },
+                { "Ux", desc = "Open in browser / PR (:GBrowse)",               mode = { "n", "x" } },
+                { "U.", desc = "Start :G command followed by :G status" },
+
+                -- Hide uppercase aliases from which-key popup
+                { "UB", hidden = true,                                          mode = { "n", "x" } },
+                { "UN", hidden = true },
+                { "UC", hidden = true },
+                { "UD", hidden = true },
+                { "UE", hidden = true },
+                { "UF", hidden = true },
+                { "UG", hidden = true,                                          mode = { "n", "x" } },
+                { "UL", hidden = true,                                          mode = { "n", "x" } },
+                { "UM", hidden = true },
+                { "UR", hidden = true },
+                { "US", hidden = true },
+                { "UU", hidden = true },
+                { "UW", hidden = true },
+                { "UX", hidden = true,                                          mode = { "n", "x" } },
+            })
+        end,
+    },
+
 
     "barrettruth/diffs.nvim",
 
@@ -365,6 +441,7 @@ return {
             vim.keymap.set('!', '<C-b>', '<Left>', { desc = "Backward char" })
             vim.keymap.set('!', '<C-n>', '<Down>', { desc = "Next line" })
             vim.keymap.set('!', '<C-p>', '<Up>', { desc = "Previous line" })
+            vim.keymap.set('!', '<M-m>', readline.back_to_indentation, { desc = "Back to indentation" })
         end,
     },
 
@@ -513,59 +590,13 @@ return {
         opts = {},
     },
 
-    -- {
-    --     "seblyng/roslyn.nvim",
-    --     ft = { "cs", "razor" },
-    --     lazy = false,
-    --     opts = {
-    --
-    --     },
-    --     init = function()
-    --         vim.filetype.add({
-    --             extension = {
-    --                 razor = "razor",
-    --                 cshtml = "razor",
-    --                 xaml = "xml"
-    --             }
-    --         })
-    --     end
-    -- },
-
-    -- {
-    --     "iamcco/markdown-preview.nvim",
-    --     cmd = { "MarkdownPreviewToggle", "MarkdownPreview", "MarkdownPreviewStop" },
-    --     ft = { "markdown" },
-    --     build = function() vim.fn["mkdp#util#install"]() end,
-    -- },
-
-    {
-        "toppair/peek.nvim",
-        event = { "VeryLazy" },
-        build = "deno task --quiet build:fast",
-        config = function()
-            require("peek").setup({
-                app = "browser"
-            })
-            vim.api.nvim_create_user_command("PeekOpen", require("peek").open, {})
-            vim.api.nvim_create_user_command("PeekClose", require("peek").close, {})
-        end,
-    },
-
-    {
-        'MeanderingProgrammer/render-markdown.nvim',
-        -- dependencies = { 'nvim-treesitter/nvim-treesitter', 'echasnovski/mini.nvim' }, -- if you use the mini.nvim suite
-        -- dependencies = { 'nvim-treesitter/nvim-treesitter', 'echasnovski/mini.icons' }, -- if you use standalone mini plugins
-        dependencies = { 'nvim-treesitter/nvim-treesitter', 'nvim-tree/nvim-web-devicons' }, -- if you prefer nvim-web-devicons
-        ---@module 'render-markdown'
-        ---@type render.md.UserConfig
-        opts = {
-            completions = { lsp = { enabled = true } }
-        },
-    },
-
     {
         "sylvanfranklin/omni-preview.nvim",
-        opts = {},
+        opts = {
+            previews = {
+                { name = "LivePreview", trig = "markdown", start = "LivePreview start", stop = "LivePreview close" }
+            }
+        },
         keys = {
             { "<leader>po", "<cmd>OmniPreview start<CR>", desc = "OmniPreview Start" },
             { "<leader>pc", "<cmd>OmniPreview stop<CR>",  desc = "OmniPreview Stop" },

@@ -1,7 +1,13 @@
 return {
     "folke/flash.nvim",
     event = "VeryLazy",
-    opts = { },
+    opts = {
+        -- modes = {
+        --     char = {
+        --         keys = { "f", "F", "t", "T" }
+        --     }
+        -- }
+    },
     -- stylua: ignore
     keys = {
         { "gs", mode = { "n", "x", "o" }, function() require("flash").jump() end, desc = "Flash" },

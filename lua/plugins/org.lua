@@ -4,6 +4,11 @@ return {
     main = "org",
     lazy = false, -- startup cost is small: heavy modules load on first use
     config = function()
+        local caldav_calendars
+        local caldav_file = vim.fn.stdpath("data") .. "/org-caldav/calendars.lua"
+        if vim.fn.filereadable(caldav_file) == 1 then
+            caldav_calendars = dofile(caldav_file)
+        end
         require("org").setup({
             org_directory = "~/org/orgfiles",
             agenda_files = { "~/org/**/*.org" },
@@ -29,6 +34,12 @@ return {
             },
             agenda = {
                 custom_commands = {
+                    A = {
+                        description = "Agenda (normal)",
+                        types = {
+                            { type = "agenda", span = "week", header = "Today", super_groups = false }
+                        }
+                    },
                     w = {
                         description = "Work overview",
                         types = {
@@ -98,7 +109,13 @@ return {
                 kanban = true,
                 timeline = true,
                 heatmap = true,
-                sidebar = true
+                sidebar = true,
+                caldav = {
+                    -- direction = "pull",
+                    sync_on_open = true,
+                    sync_on_save = true,
+                    calendars = caldav_calendars,
+                }
             },
             mappings = {
                 global = {
@@ -118,6 +135,7 @@ return {
         })
     end,
     keys = {
+        { "<leader>of", function() Snacks.picker.files({ cwd = "~/org/orgfiles" }) end, desc = "Find ORG files" },
         { "<leader>foo", function() Snacks.picker.files({ cwd = "~/org/orgfiles" }) end, desc = "Find ORG files" },
         { "<leader>soo", function() Snacks.picker.grep({ cwd = "~/org/orgfiles" }) end,  desc = "Search ORG files" },
         { "<leader>fom", function() Snacks.picker.files({ cwd = "~/org/roam" }) end,     desc = "Find ROAM files" },
